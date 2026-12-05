@@ -1,0 +1,8 @@
+.next/
+node_modules/
+test-results/
+playwright-report/
+coverage/
+next-env.d.ts
+package-lock.json
+.env*

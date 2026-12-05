@@ -1,0 +1,124 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ProductStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum OrderStatus {
+  PENDING
+  PROCESSING
+  PAID
+  CANCELLED
+}
+
+enum MovementType {
+  RECEIPT
+  ADJUSTMENT
+  SALE
+  CANCELLATION
+}
+
+model User {
+  id            String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email         String          @unique
+  name          String
+  orders        Order[]         @relation("Creator")
+  cancellations Order[]         @relation("Canceller")
+  movements     StockMovement[]
+  createdAt     DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime        @default(now()) @updatedAt @db.Timestamptz(3)
+}
+
+model Category {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name      String    @unique
+  products  Product[]
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime  @default(now()) @updatedAt @db.Timestamptz(3)
+}
+
+model Product {
+  id          String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sku         String          @unique
+  name        String
+  description String          @default("")
+  categoryId  String          @db.Uuid
+  category    Category        @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  price       Decimal         @db.Decimal(14, 2)
+  cost        Decimal         @db.Decimal(14, 2)
+  stock       Int             @default(0)
+  minStock    Int             @default(0)
+  imageUrl    String?
+  status      ProductStatus   @default(ACTIVE)
+  items       OrderItem[]
+  movements   StockMovement[]
+  createdAt   DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime        @default(now()) @updatedAt @db.Timestamptz(3)
+
+  @@index([categoryId, name])
+  @@index([createdAt, id])
+}
+
+model Order {
+  id            String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  number        String      @unique
+  customerName  String
+  status        OrderStatus @default(PENDING)
+  createdById   String      @db.Uuid
+  createdBy     User        @relation("Creator", fields: [createdById], references: [id], onDelete: Restrict)
+  cancelledById String?     @db.Uuid
+  cancelledBy   User?       @relation("Canceller", fields: [cancelledById], references: [id], onDelete: Restrict)
+  items         OrderItem[]
+  createdAt     DateTime    @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime    @default(now()) @updatedAt @db.Timestamptz(3)
+
+  @@index([createdById])
+  @@index([cancelledById])
+  @@index([createdAt, id])
+  @@index([status, createdAt])
+}
+
+model OrderItem {
+  id        String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orderId   String          @db.Uuid
+  order     Order           @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  productId String          @db.Uuid
+  product   Product         @relation(fields: [productId], references: [id], onDelete: Restrict)
+  sku       String
+  name      String
+  unitPrice Decimal         @db.Decimal(14, 2)
+  quantity  Int
+  movements StockMovement[]
+  createdAt DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime        @default(now()) @updatedAt @db.Timestamptz(3)
+
+  @@unique([orderId, productId])
+  @@unique([id, productId])
+  @@index([productId])
+}
+
+model StockMovement {
+  id            String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  productId     String       @db.Uuid
+  product       Product      @relation(fields: [productId], references: [id], onDelete: Restrict)
+  orderItemId   String?      @db.Uuid
+  orderItem     OrderItem?   @relation(fields: [orderItemId, productId], references: [id, productId], onDelete: Restrict)
+  actorId       String       @db.Uuid
+  actor         User         @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  type          MovementType
+  quantityDelta Int
+  note          String?
+  createdAt     DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime     @default(now()) @updatedAt @db.Timestamptz(3)
+
+  @@unique([orderItemId, type])
+  @@index([productId, createdAt])
+  @@index([actorId])
+}
