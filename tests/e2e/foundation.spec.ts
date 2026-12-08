@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixture";
 
 test("the status page fits the viewport and opens the live health endpoint", async ({ page }) => {
   const home = await page.goto("/status");
@@ -16,6 +16,6 @@ test("the status page fits the viewport and opens the live health endpoint", asy
   await page.getByRole("link", { name: "ตรวจสอบ API" }).click();
   const health = await responsePromise;
   expect(health.status()).toBe(200);
-  expect(health.headers()["cache-control"]).toBe("no-store");
-  expect(await health.json()).toEqual({ service: "stockflow", status: "ok" });
+  expect(health.headers()["cache-control"]).toContain("no-store");
+  expect((await health.json()).data.status).toBe("ok");
 });

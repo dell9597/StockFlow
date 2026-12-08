@@ -85,6 +85,8 @@ export function ProductForm({
           <label key={key} className="grid gap-1 text-sm font-medium">
             {label}
             <Input
+              readOnly={key === "stock" && !!product}
+              title={key === "stock" && product ? "Adjust stock in Inventory" : undefined}
               aria-invalid={!!errors[key]}
               aria-label={label}
               type={numeric ? "number" : key === "imageUrl" ? "url" : "text"}

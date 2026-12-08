@@ -1,6 +1,6 @@
 import { CircleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
-export function ErrorState({ onRetry }: { onRetry: () => void }) {
+export function ErrorState({ onRetry, message }: { onRetry: () => void; message?: string }) {
   return (
     <section
       role="alert"
@@ -8,6 +8,7 @@ export function ErrorState({ onRetry }: { onRetry: () => void }) {
     >
       <CircleAlert aria-hidden className="text-destructive" />
       <h2 className="font-semibold">โหลดหน้าไม่สำเร็จ</h2>
+      {message && <p>{message}</p>}
       <Button onClick={onRetry}>ลองอีกครั้ง</Button>
     </section>
   );

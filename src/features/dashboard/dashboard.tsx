@@ -2,14 +2,14 @@
 import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/query-keys";
-import { Badge } from "@/components/ui/badge";
+
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/states/error-state";
 import { KpiCards } from "./kpi-cards";
 import { SalesAnalytics } from "./sales-analytics";
 import { ActivityPanels } from "./activity-panels";
-import { loadDemoDashboard } from "./mock-data";
+import { loadDashboard } from "./api";
 import { periods, parsePeriod, type DashboardSource, type Period } from "./types";
 import { shortDate } from "./format";
 
@@ -29,12 +29,13 @@ export function DashboardLoading() {
 export function DashboardReport({ period, source }: { period: Period; source: DashboardSource }) {
   const query = useQuery({
     queryKey: queryKeys.dashboard(period),
-    queryFn: () => source(period),
-    retry: false,
+    queryFn: ({ signal }) => source(period, signal),
+
     staleTime: 60_000,
   });
   if (query.isPending) return <DashboardLoading />;
-  if (query.isError) return <ErrorState onRetry={() => void query.refetch()} />;
+  if (query.isError)
+    return <ErrorState message={query.error.message} onRetry={() => void query.refetch()} />;
   const data = query.data;
   return (
     <div className="min-w-0 space-y-4">
@@ -58,8 +59,7 @@ export function Dashboard() {
   }
   return (
     <>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <Badge variant="secondary">ข้อมูลตัวอย่าง</Badge>
+      <div className="mb-4 flex flex-wrap items-center justify-end gap-3">
         <NativeSelect
           aria-label="Sales period"
           value={period}
@@ -72,7 +72,7 @@ export function Dashboard() {
           ))}
         </NativeSelect>
       </div>
-      <DashboardReport period={period} source={loadDemoDashboard} />
+      <DashboardReport period={period} source={loadDashboard} />
     </>
   );
 }

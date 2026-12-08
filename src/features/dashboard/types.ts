@@ -13,16 +13,23 @@ export interface OrderSummary {
   customer: string;
   date: string;
   totalMinor: number;
-  status: "Paid" | "Processing" | "Pending";
+  total?: string;
+  status: "Paid" | "Processing" | "Pending" | "Cancelled";
 }
 export interface DashboardData {
   currency: string;
   startDate: string;
   endDate: string;
-  metrics: { products: number; orders: number; revenueMinor: number; lowStock: number };
+  metrics: {
+    revenue?: string;
+    products: number;
+    orders: number;
+    revenueMinor: number;
+    lowStock: number;
+  };
   sales: SalesPoint[];
   recentOrders: OrderSummary[];
   topProducts: { sku: string; name: string; units: number }[];
   alerts: { sku: string; name: string; available: number; threshold: number }[];
 }
-export type DashboardSource = (period: Period) => Promise<DashboardData>;
+export type DashboardSource = (period: Period, signal?: AbortSignal) => Promise<DashboardData>;

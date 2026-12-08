@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixture";
 import { join } from "node:path";
 
 test("workspace navigation and directory work at this viewport", async ({ page }, info) => {
@@ -11,8 +11,13 @@ test("workspace navigation and directory work at this viewport", async ({ page }
   await expect(page).toHaveTitle(/StockFlow/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Dashboard");
   await expect(page.locator("nextjs-portal [data-nextjs-dialog-overlay]")).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Key performance indicators" })).toBeVisible();
   const screenshots = process.env.STOCKFLOW_QA_DIR;
-  if (screenshots) await page.screenshot({ path: join(screenshots, info.project.name + ".png") });
+  if (screenshots)
+    await page.screenshot({
+      path: join(screenshots, info.project.name + ".png"),
+      caret: "initial",
+    });
   await page.locator("summary").click();
   await page.getByRole("combobox", { name: "Module group" }).selectOption("Catalog");
   await expect(page.getByRole("table", { name: "Workspace modules" }).getByRole("row")).toHaveCount(

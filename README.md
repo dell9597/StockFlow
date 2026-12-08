@@ -1,5 +1,13 @@
 # StockFlow
 
+## Phase 08 — Frontend API integration
+
+Dashboard, Products, Categories, Orders และ Inventory อ่านและบันทึกผ่าน REST API จริง เปิดเบราว์เซอร์สำหรับทดสอบด้วย `npm run test:browser` หลังตั้งค่าฐานและพนักงานตาม [คู่มือทดสอบผ่าน UI](docs/frontend-integration.md) รายละเอียด Phase ก่อนหน้าด้านล่างเป็นประวัติการพัฒนา
+
+## Phase 07 — Backend API
+
+REST API สำหรับ Categories, Products, Orders, Inventory และ Dashboard ใช้ PostgreSQL ผ่าน Prisma ดูรูปแบบ request/response วิธีตั้งค่าพนักงานทดสอบและคำสั่ง `npm run test:api` ใน [API reference](docs/api.md) ทุก endpoint รวมถึง health เปิดเฉพาะการทดสอบที่ตั้งค่าไว้ และตอบ 503 ใน production จนกว่าจะเพิ่มระบบ Authentication
+
 ## Phase 06 — Database design
 
 ฐานข้อมูล PostgreSQL ใช้ Prisma สำหรับ schema และ migration มีตัวอย่าง 5 หมวดหมู่ 30 สินค้า และ 24 คำสั่งซื้อ อ่าน [ERD กติกาตัดสต็อก และวิธีรัน migration/seed](docs/database-erd.md) ก่อนตั้งค่า `DATABASE_URL` สำหรับฐานพัฒนา
@@ -33,7 +41,7 @@ npm ci
 npm run dev
 ```
 
-เปิด http://localhost:3000 เพื่อเข้าหน้า Dashboard เมนู Main navigation เปลี่ยนเป็น drawer เมื่อจอแคบกว่า 1024 พิกเซล เปิด System status แล้วเลือก **ตรวจสอบ API** เพื่อดู HTTP 200 พร้อม JSON `{"service":"stockflow","status":"ok"}` และ Cache-Control แบบ no-store
+เปิด http://localhost:3000 เพื่อเข้าหน้า Dashboard เมนู Main navigation เปลี่ยนเป็น drawer เมื่อจอแคบกว่า 1024 พิกเซล ลิงก์ **ตรวจสอบ API** บนหน้า System status แสดงผลตามสิทธิ์ของคำขอ
 
 ## ตรวจสอบก่อนเปลี่ยน Phase
 
@@ -64,7 +72,7 @@ npm start
 | tests/home.test.tsx                  | React Testing Library ตรวจหัวเรื่องและลิงก์ของหน้าแรก                                                     |
 | tests/e2e/foundation.spec.ts         | Playwright เปิดหน้าแรก ตรวจ horizontal overflow และกดลิงก์ไปยัง API จริงที่ความกว้าง 375, 768 และ 1440 พิกเซล |
 
-ชุด E2E ใช้ Chromium และเปิด production server จาก build ล่าสุดบนพอร์ต 34128 ระหว่างการทดสอบ เมื่อเปลี่ยนโค้ดให้ build ใหม่ก่อนรัน E2E ส่วน unit และ component tests รันได้ด้วย `npm test` โดยตรง
+ชุด E2E ใช้ Chromium และเปิด development server สำหรับฐานทดสอบโดยเฉพาะบนพอร์ต 34128 ระหว่างการทดสอบ เมื่อเปลี่ยนโค้ดให้ build ใหม่ก่อนรัน E2E ส่วน unit และ component tests รันได้ด้วย `npm test` โดยตรง
 
 ## แนวทางสำหรับ Phase ถัดไป
 

@@ -41,9 +41,9 @@ export interface ProductPage {
   pages: number;
 }
 export interface ProductRepository {
-  byIds(ids: readonly string[]): Promise<Product[]>;
-  list(filters: Filters): Promise<ProductPage>;
-  categories(): Promise<Category[]>;
+  byIds(ids: readonly string[], signal?: AbortSignal): Promise<Product[]>;
+  list(filters: Filters, signal?: AbortSignal): Promise<ProductPage>;
+  categories(signal?: AbortSignal): Promise<Category[]>;
   create(input: ProductInput): Promise<Product>;
   update(id: string, input: ProductInput): Promise<Product>;
   remove(ids: string[]): Promise<void>;

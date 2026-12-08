@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 import { queryKeys } from "@/lib/query-keys";
 import { useCartStore } from "@/features/cart/cart-context";
@@ -16,7 +16,9 @@ import { ProductTable } from "./product-table";
 import { ProductFilters } from "./product-filters";
 import { ProductDetail } from "./product-detail";
 import type { ProductAction } from "./product-actions";
-import { demoRepository } from "./mock-repository";
+import { productApi } from "./api";
+import { useDebounced } from "@/lib/use-debounced";
+import { affected, useWrite } from "@/lib/api-hooks";
 import { readFilters, type ProductInput, type ProductRepository } from "./types";
 
 function updateUrl(values: Record<string, string>, reset = true) {
@@ -31,29 +33,26 @@ function updateUrl(values: Record<string, string>, reset = true) {
 function Catalog({ repository }: { repository: ProductRepository }) {
   const params = useSearchParams();
   const filters = readFilters(new URLSearchParams(params));
-  const cache = useQueryClient();
+  filters.q = useDebounced(filters.q);
   const addProduct = useCartStore((state) => state.addProduct);
   const [action, setAction] = useState<ProductAction | null>(null);
   const [notice, setNotice] = useState("");
   const categories = useQuery({
     queryKey: queryKeys.categories,
-    queryFn: () => repository.categories(),
+    queryFn: ({ signal }) => repository.categories(signal),
   });
   const list = useQuery({
     queryKey: queryKeys.products.list(filters),
-    queryFn: () => repository.list(filters),
+    queryFn: ({ signal }) => repository.list(filters, signal),
   });
-  const refresh = () => cache.invalidateQueries({ queryKey: queryKeys.products.all });
-  const mutation = useMutation({
-    mutationFn: async (fn: () => Promise<unknown>) => {
-      await fn();
-    },
-    onSuccess: async () => {
-      await refresh();
+  const mutation = useWrite(
+    (fn: () => Promise<unknown>) => fn(),
+    affected.products,
+    () => {
       setAction(null);
       setNotice("บันทึกการเปลี่ยนแปลงแล้ว");
     },
-  });
+  );
   const actualPage = list.data?.page;
   useEffect(() => {
     if (actualPage && actualPage !== filters.page) updateUrl({ page: String(actualPage) }, false);
@@ -73,8 +72,7 @@ function Catalog({ repository }: { repository: ProductRepository }) {
   }
   return (
     <>
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground">ข้อมูลตัวอย่าง · บันทึกในแท็บนี้</p>
+      <div className="mb-5 flex flex-wrap items-center justify-end gap-3">
         <Button onClick={() => open({ kind: "add" })} disabled={!categories.isSuccess}>
           <Plus />
           Add product
@@ -93,6 +91,7 @@ function Catalog({ repository }: { repository: ProductRepository }) {
         />
         {list.isError || categories.isError ? (
           <ErrorState
+            message={(list.error ?? categories.error)?.message}
             onRetry={() => {
               void list.refetch();
               void categories.refetch();
@@ -162,17 +161,16 @@ function Catalog({ repository }: { repository: ProductRepository }) {
                   ? "Edit product"
                   : action.kind === "detail"
                     ? "Product details"
-                    : "Confirm deletion"}
+                    : "Deactivate products"}
             </DialogTitle>
             <DialogDescription>
-              {action.kind === "delete"
-                ? "รายการที่เลือกจะถูกลบจากข้อมูลตัวอย่างในแท็บนี้"
-                : "Product catalog · Demo workspace"}
+              {action.kind === "delete" ? "สินค้าที่เลือกจะปิดใช้งานและเก็บประวัติการขาย" : "Product catalog"}
             </DialogDescription>
             {action.kind === "detail" ? (
               <>
                 <ProductDetail product={action.product} categories={cats} />
                 <Button
+                  disabled={action.product.status !== "Active" || !action.product.stock}
                   onClick={() => {
                     addProduct(action.product.id);
                     setAction(null);
@@ -210,7 +208,7 @@ function Catalog({ repository }: { repository: ProductRepository }) {
                       mutation.mutate(() => repository.remove(action.products.map((p) => p.id)))
                     }
                   >
-                    Confirm delete
+                    Confirm deactivation
                   </Button>
                 </div>
               </>
@@ -229,5 +227,5 @@ function Catalog({ repository }: { repository: ProductRepository }) {
   );
 }
 export function Products() {
-  return <Catalog repository={demoRepository} />;
+  return <Catalog repository={productApi} />;
 }

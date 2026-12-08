@@ -67,7 +67,7 @@ describe("draft shopping cart", () => {
   test("only the versioned draft is persisted; separate instances hydrate on demand", async () => {
     const { store, storage } = setup();
     store.getState().addProduct("a", 2);
-    const saved = storage.getItem("stockflow.demo.cart.v1")!;
+    const saved = storage.getItem("stockflow.cart.v2")!;
     expect(JSON.parse(saved)).toEqual({
       version: 1,
       state: { lines: [{ productId: "a", quantity: 2 }] },
@@ -89,7 +89,7 @@ describe("draft shopping cart", () => {
         { productId: "x", quantity: 2 },
       ],
     ]) {
-      storage.setItem("stockflow.demo.cart.v1", JSON.stringify({ version: 1, state: { lines } }));
+      storage.setItem("stockflow.cart.v2", JSON.stringify({ version: 1, state: { lines } }));
       await store.persist.rehydrate();
       expect(store.getState().lines).toEqual([]);
     }

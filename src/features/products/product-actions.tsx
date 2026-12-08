@@ -33,7 +33,7 @@ export function ProductActions({
           Edit product
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={() => open({ kind: "delete", products: [product] })}>
-          Delete product
+          Deactivate product
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

@@ -11,7 +11,9 @@ import {
 import { EmptyState } from "@/components/states/empty-state";
 import { money, shortDate } from "./format";
 import type { DashboardData } from "./types";
+import { baht } from "../operations/types";
 const statusColors = {
+  Cancelled: "bg-gray-100 text-gray-700",
   Paid: "bg-emerald-50 text-emerald-800",
   Processing: "bg-blue-50 text-blue-800",
   Pending: "bg-amber-50 text-amber-800",
@@ -41,7 +43,7 @@ export function ActivityPanels({ data }: { data: DashboardData }) {
                     <time dateTime={o.date}>{shortDate(o.date)}</time>
                   </TableCell>
                   <TableCell className="px-5 tabular-nums">
-                    {money(o.totalMinor, data.currency)}
+                    {o.total ? baht(o.total) : money(o.totalMinor, data.currency)}
                   </TableCell>
                   <TableCell className="px-5">
                     <Badge className={statusColors[o.status]}>{o.status}</Badge>

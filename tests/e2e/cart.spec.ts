@@ -1,33 +1,35 @@
-import { expect, test } from "@playwright/test";
-test("a shared cart survives navigation and refresh, then uses the edited catalog price", async ({
-  page,
-}) => {
-  await page.goto("/products?q=SF-1001");
+import { test, expect } from "./fixture";
+import { randomUUID } from "node:crypto";
+test("checkout, order status and inventory ledger share committed data", async ({ page }) => {
+  const tag = randomUUID();
+  await page.goto("/products?q=DESK-001");
   const dialog = page.getByRole("dialog");
-  for (let i = 0; i < 2; i++) {
-    await page.getByRole("button", { name: "Desk organizer", exact: true }).click();
-    await dialog.getByRole("button", { name: "Add to cart" }).click();
-  }
-  await page
-    .getByRole("navigation", { name: "Breadcrumb" })
-    .getByRole("link", { name: "Workspace" })
-    .click();
-  await expect(page).toHaveURL(/\/$/);
-  await page.getByRole("button", { name: "Cart (1)", exact: true }).click();
-  await expect(dialog.getByText("฿1,780.00")).toBeVisible();
-  await dialog.getByLabel("Increase quantity").click();
-  await expect(dialog.getByText("฿2,670.00")).toBeVisible();
+  await page.getByRole("button", { name: "Maple monitor riser", exact: true }).click();
+  await dialog.getByRole("button", { name: "Add to cart" }).click();
+  await page.goto("/orders");
   await page.reload();
   await page.getByRole("button", { name: "Cart (1)", exact: true }).click();
-  await expect(dialog.getByText("฿2,670.00")).toBeVisible();
-  await page.keyboard.press("Escape");
-  await page.goto("/products?q=SF-1001");
-  await page.getByRole("button", { name: "Desk organizer", exact: true }).click();
-  await dialog.getByRole("button", { name: "Edit product" }).click();
-  await dialog.getByLabel("Price (THB)", { exact: true }).fill("100");
-  await dialog.getByRole("button", { name: "Save product" }).click();
-  await page.getByRole("button", { name: "Cart (1)", exact: true }).click();
-  await expect(dialog.getByText("฿300.00")).toBeVisible();
-  await dialog.getByRole("button", { name: "Clear cart" }).click();
-  await expect(dialog.getByText("ยังไม่มีสินค้าในตะกร้า")).toBeVisible();
+  await dialog.getByLabel("Increase quantity").click();
+  await expect(dialog.getByText("฿2,780.00")).toBeVisible();
+  await dialog.getByLabel("Customer name").fill(tag);
+  await dialog.getByRole("button", { name: "Create order" }).click();
+  await expect(dialog.getByText("สร้างคำสั่งซื้อแล้ว")).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Close" })).toBeEnabled();
+  await dialog.getByRole("button", { name: "Close" }).click();
+  await expect(dialog).toHaveCount(0);
+  await page.getByLabel("Search Orders").fill(tag);
+  await page.getByRole("row").filter({ hasText: tag }).getByRole("button").click();
+  await expect(dialog.getByText(/DESK-001/)).toBeVisible();
+  await dialog.getByRole("button", { name: "Start processing" }).click();
+  await dialog.getByRole("button", { name: "Mark paid" }).click();
+  await expect(dialog.getByText(/PAID/)).toBeVisible();
+  await page.goto("/inventory?q=DESK-001");
+  await page.getByRole("button", { name: "Adjust stock" }).click();
+  await dialog.getByLabel("Quantity change").fill("2");
+  await dialog.getByLabel("Reason").fill(tag);
+  await dialog.getByRole("button", { name: "Save adjustment" }).click();
+  await expect(dialog).toHaveCount(0);
+  await page.getByRole("button", { name: "Movements", exact: true }).click();
+  await page.getByLabel("Search Movements").fill(tag);
+  await expect(page.getByRole("row").filter({ hasText: tag })).toContainText("ADJUSTMENT");
 });

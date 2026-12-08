@@ -20,11 +20,13 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
+    "test:browser": "node scripts/test-browser.ts",
     "test:e2e": "playwright test",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
     "db:seed": "prisma db seed",
-    "db:verify": "node --test tests/database/integrity.mjs"
+    "db:verify": "node --test tests/database/integrity.mjs",
+    "test:api": "node --test --test-force-exit tests/api/integration.mjs"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",

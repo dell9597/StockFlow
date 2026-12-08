@@ -2,6 +2,7 @@ import { Boxes, ShoppingBag, Wallet, TriangleAlert } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import type { DashboardData } from "./types";
 import { money, numberFormat, shortDate } from "./format";
+import { baht } from "../operations/types";
 export function KpiCards({ data }: { data: DashboardData }) {
   const { metrics } = data;
   const snapshot = "Stock at " + shortDate(data.endDate);
@@ -22,7 +23,7 @@ export function KpiCards({ data }: { data: DashboardData }) {
     },
     {
       label: "Total Revenue",
-      value: money(metrics.revenueMinor, data.currency),
+      value: metrics.revenue ? baht(metrics.revenue) : money(metrics.revenueMinor, data.currency),
       icon: Wallet,
       note: "Paid orders in period",
       color: "bg-teal-50 text-teal-700",

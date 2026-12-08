@@ -50,7 +50,7 @@ export function ProductTable({
             onClick={() => open({ kind: "delete", products: chosen })}
           >
             <Trash2 />
-            Delete selected
+            Deactivate selected
           </Button>
         </div>
       )}

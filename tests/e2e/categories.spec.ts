@@ -1,0 +1,20 @@
+import { randomUUID } from "node:crypto";
+import { test, expect } from "./fixture";
+test("add, rename and delete an unused category", async ({ page }) => {
+  const name = "QA " + randomUUID();
+  await page.goto("/categories");
+  const dialog = page.getByRole("dialog");
+  await page.getByRole("button", { name: "Add category" }).click();
+  await dialog.getByLabel("Category name").fill(name);
+  await dialog.getByRole("button", { name: "Save category" }).click();
+  await expect(dialog).toHaveCount(0);
+  await page.getByLabel("Search Categories").fill(name);
+  const row = page.getByRole("row").filter({ hasText: name });
+  await row.getByRole("button", { name: "Rename" }).click();
+  await dialog.getByLabel("Category name").fill(name + " updated");
+  await dialog.getByRole("button", { name: "Save category" }).click();
+  await expect(row).toContainText("updated");
+  await row.getByRole("button", { name: "Delete" }).click();
+  await dialog.getByRole("button", { name: "Confirm delete" }).click();
+  await expect(page.getByText("ไม่พบรายการ")).toBeVisible();
+});

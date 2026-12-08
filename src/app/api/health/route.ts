@@ -1,6 +1,4 @@
-export function GET() {
-  return Response.json(
-    { service: "stockflow", status: "ok" },
-    { headers: { "Cache-Control": "no-store" } },
-  );
+import { respond } from "@/server/http";
+export function GET(request: Request) {
+  return respond(request, async () => ({ service: "stockflow", status: "ok" }));
 }

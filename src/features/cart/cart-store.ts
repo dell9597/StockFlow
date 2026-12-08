@@ -68,7 +68,7 @@ export function createCartStore(getStorage: () => StateStorage) {
         },
       }),
       {
-        name: "stockflow.demo.cart.v1",
+        name: "stockflow.cart.v2",
         version: 1,
         skipHydration: true,
         storage: createJSONStorage(getStorage),

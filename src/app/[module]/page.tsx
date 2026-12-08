@@ -1,3 +1,7 @@
+import { Suspense } from "react";
+import { Orders } from "@/features/operations/orders";
+import { Categories } from "@/features/operations/categories";
+import { Inventory } from "@/features/operations/inventory";
 import { notFound } from "next/navigation";
 import { modules } from "@/lib/modules";
 import { EmptyState } from "@/components/states/empty-state";
@@ -16,12 +20,22 @@ export default async function ModulePage({ params }: { params: Promise<{ module:
   return (
     <>
       <PageHeader title={item.name} description={item.description} />
-      <Card>
-        <EmptyState
-          title="พื้นที่นี้อยู่ระหว่างเตรียมใช้งาน"
-          description={`หน้า ${item.name} พร้อมสำหรับทดสอบการนำทางในพื้นที่ทำงาน`}
-        />
-      </Card>
+      <Suspense fallback={<p role="status">กำลังโหลด…</p>}>
+        {slug === "orders" ? (
+          <Orders />
+        ) : slug === "inventory" ? (
+          <Inventory />
+        ) : slug === "categories" ? (
+          <Categories />
+        ) : (
+          <Card>
+            <EmptyState
+              title="พื้นที่นี้อยู่ระหว่างเตรียมใช้งาน"
+              description={`หน้า ${item.name} พร้อมสำหรับทดสอบการนำทางในพื้นที่ทำงาน`}
+            />
+          </Card>
+        )}
+      </Suspense>
     </>
   );
 }

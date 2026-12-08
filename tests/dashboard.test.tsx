@@ -31,7 +31,9 @@ test("pending request, recoverable error, then an empty report", async () => {
     .mockRejectedValueOnce(new Error("Unavailable"))
     .mockResolvedValueOnce(empty);
   render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider
+      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+    >
       <DashboardReport period={7} source={source} />
     </QueryClientProvider>,
   );
